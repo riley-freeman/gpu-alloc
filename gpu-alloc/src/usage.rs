@@ -42,7 +42,9 @@ bitflags::bitflags! {
         const DEVICE_ADDRESS = 0x20;
 
         /// Requests a separate allocation that can be exported to another process.
-        /// On Windows, enable VK_KHR_external_memory_win32 on the ash device.
+        /// With ash, enable `VK_KHR_external_memory_win32` on Windows or
+        /// `VK_KHR_external_memory_fd` on Unix. The device must support the
+        /// corresponding opaque handle type for the intended resource.
         const EXTERNAL_MEMORY = 0x40;
     }
 }
