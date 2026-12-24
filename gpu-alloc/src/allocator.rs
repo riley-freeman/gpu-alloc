@@ -164,7 +164,14 @@ where
             FreeList,
         }
 
-        request.usage = with_implicit_usage_flags(request.usage);
+        // Export exposes the entire allocation, so never share it with other blocks.
+        let external = request.usage.contains(UsageFlags::EXTERNAL_MEMORY);
+        let dedicated = if external {
+            Some(Dedicated::Required)
+        } else {
+            dedicated
+        };
+        request.usage = with_implicit_usage_flags(request.usage - UsageFlags::EXTERNAL_MEMORY);
 
         if request.usage.contains(UsageFlags::DEVICE_ADDRESS) {
             assert!(self.buffer_device_address, "`DEVICE_ADDRESS` cannot be requested when `DeviceProperties::buffer_device_address` is false");
@@ -215,11 +222,9 @@ where
                 0
             };
 
-            let flags = if self.buffer_device_address {
-                AllocationFlags::DEVICE_ADDRESS
-            } else {
-                AllocationFlags::empty()
-            };
+            let mut flags = AllocationFlags::empty();
+            flags.set(AllocationFlags::DEVICE_ADDRESS, self.buffer_device_address);
+            flags.set(AllocationFlags::EXTERNAL_MEMORY, external);
 
             let strategy = match (dedicated, transient) {
                 (Some(Dedicated::Required), _) => Strategy::Dedicated,

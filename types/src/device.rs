@@ -72,6 +72,9 @@ bitflags::bitflags! {
         /// Specifies that the memory can be used for buffers created
         /// with flag that allows fetching device address.
         const DEVICE_ADDRESS = 0x1;
+
+        /// Allows exporting the allocation to another process.
+        const EXTERNAL_MEMORY = 0x2;
     }
 }
 

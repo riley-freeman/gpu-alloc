@@ -40,6 +40,10 @@ bitflags::bitflags! {
         /// Requests memory that can be addressed with `u64`.
         /// Allows fetching device address for resources bound to that memory.
         const DEVICE_ADDRESS = 0x20;
+
+        /// Requests a separate allocation that can be exported to another process.
+        /// On Windows, enable VK_KHR_external_memory_win32 on the ash device.
+        const EXTERNAL_MEMORY = 0x40;
     }
 }
 

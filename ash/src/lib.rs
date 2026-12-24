@@ -152,11 +152,23 @@ impl MemoryDevice<vk::DeviceMemory> for AshMemoryDevice {
         memory_type: u32,
         flags: AllocationFlags,
     ) -> Result<vk::DeviceMemory, OutOfMemory> {
-        assert!((flags & !(AllocationFlags::DEVICE_ADDRESS)).is_empty());
+        let supported = AllocationFlags::DEVICE_ADDRESS;
+        #[cfg(windows)]
+        let supported = supported | AllocationFlags::EXTERNAL_MEMORY;
+        assert!(supported.contains(flags));
 
         let mut info = vk::MemoryAllocateInfo::default()
             .allocation_size(size)
             .memory_type_index(memory_type);
+
+        #[cfg(windows)]
+        let mut export_info;
+        #[cfg(windows)]
+        if flags.contains(AllocationFlags::EXTERNAL_MEMORY) {
+            export_info = vk::ExportMemoryAllocateInfo::default()
+                .handle_types(vk::ExternalMemoryHandleTypeFlags::OPAQUE_WIN32);
+            info = info.push_next(&mut export_info);
+        }
 
         let mut info_flags;
 
